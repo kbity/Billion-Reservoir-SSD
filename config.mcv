@@ -20,8 +20,8 @@ file_limit=67108864
 # for trusted users
 trusted_file_limit=268435456
 
-# 10 MiB, in case they change it again (update: they did but bots are still at 10 MiB)
-discord_limit=10485760
+# 20 MiB, in case they change it yet again
+discord_limit=20971520
 
 # misc text to add to channel description
 splash=[rich snob voice] I think today I'll use my "Billion Reservoir" SSD. Only the finest of storage for the finest of prison laptops. 🧐☕🇬🇧👑

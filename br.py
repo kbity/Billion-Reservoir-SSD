@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 import mcv
 
-botver = "2.1.3"
+botver = "2.1.4"
 
 # --- mcv and json handing functions ---
 def load_mcv_file(filepath: str):
@@ -309,7 +309,7 @@ async def command_hi(message, cmd):
 
 async def command_in(message, cmd):
     await message.reply(f"""{emojis['br']} "Billion Reservoir" SSD v{botver}
-"Billion Reservoir" SSD is a bot that downloads files sent on Discord and makes them available on a simple web frontend
+"Billion Reservoir" SSD is a bot that downloads files sent on Discord and makes them available on a web frontend
 developed by mari2_ok
 Owner: <@{developer}>
 Web Frontend: {website}
@@ -957,7 +957,7 @@ def linkrip(inp: str):
     return None
 
 def is_trusted(user: int):
-    if user in cfg["trusted_users"]:
+    if user in cfg["trusted_users"] or user == developer:
         return True
     else:
         return False
@@ -991,9 +991,12 @@ async def downloadurl(larp: str, increasefilelimit: bool = False):
 
             cd = resp.headers.get("Content-Disposition")
             if cd and "filename=" in cd:
-                filename = cd.split("filename=")[1].strip('"')
+                filename = cd.split("filename=")[1].split(';')[0].strip('"')
             else:
                 filename = os.path.basename(urlparse(str(resp.url)).path)
+
+            print(filename)
+
             attachment = SimpleNamespace(filename=filename or "download", content_type=resp.headers.get("Content-Type"))
             data = await resp.read()
             return data, attachment
@@ -1116,9 +1119,15 @@ class MenuView(discord.ui.View):
 # --- taskloop ---
 @tasks.loop(minutes = 10)
 async def update_description():
-    channel = bot.get_channel(cfg["registered_channels"][0])
-    totalusedspace = get_folder_size(filesdir)
-    res = f"{getfilesize(totalusedspace, 1)}/{getfilesize(global_limit, 1)} | {emojis['br']} "+get_progress_bar(20, global_limit, totalusedspace)+"\n\n"+splash
-    await channel.edit(topic=res)
+    if cfg["registered_channels"]:
+        channel = bot.get_channel(cfg["registered_channels"][0])
+        totalusedspace = get_folder_size(filesdir)
+        res = f"{getfilesize(totalusedspace, 1)}/{getfilesize(global_limit, 1)} | {emojis['br']} "+get_progress_bar(20, global_limit, totalusedspace)+"\n\n"+splash
+        try:
+            await channel.edit(topic=res)
+        except discord.errors.HTTPException as e:
+            print(f"Failed to edit channel description, {e}")
+    else:
+        print("No configured channels.")
 
 bot.run(token)
