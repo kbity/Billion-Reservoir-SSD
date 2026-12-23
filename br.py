@@ -995,8 +995,6 @@ async def downloadurl(larp: str, increasefilelimit: bool = False):
             else:
                 filename = os.path.basename(urlparse(str(resp.url)).path)
 
-            print(filename)
-
             attachment = SimpleNamespace(filename=filename or "download", content_type=resp.headers.get("Content-Type"))
             data = await resp.read()
             return data, attachment
